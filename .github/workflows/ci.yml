@@ -14,7 +14,8 @@ jobs:
 
     services:
       postgres:
-        image: postgres:18
+        # Official image through the ECR Public mirror, to avoid Docker Hub pull failures.
+        image: public.ecr.aws/docker/library/postgres:18
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres

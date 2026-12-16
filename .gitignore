@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment
+.env
+
+# Django
+/staticfiles/
+/media/
+
+# Tailwind: build output and the CLI binary downloaded by django-tailwind-cli
+/assets/css/tailwind.css
+/.django_tailwind_cli/
+
+# Local backups (Hito 1)
+/backups/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,52 @@
+[project]
+name = "catalogo-arq"
+version = "0.1.0"
+description = "Directory of architecture studios in Gran Mendoza, Argentina."
+requires-python = ">=3.14"
+dependencies = [
+    "django>=6.1,<6.2",
+    "django-environ>=0.14.0",
+    "django-htmx>=1.29.0",
+    "django-tailwind-cli>=4.10.1",
+    "psycopg[binary]>=3.3.10",
+    "whitenoise>=6.12.0",
+]
+
+[dependency-groups]
+dev = [
+    "factory-boy>=3.3.3",
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv]
+# A Django app, not an installable package.
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+filterwarnings = [
+    # WhiteNoise warns when STATIC_ROOT does not exist; it is only built by collectstatic on deploy.
+    "ignore:No directory at:UserWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "DJ",  # flake8-django
+    "SIM", # flake8-simplify
+]

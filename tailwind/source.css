@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+/* Paths are relative to this file. */
+@source "../templates";
+@source "../core";

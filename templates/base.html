@@ -1,0 +1,13 @@
+{% load static tailwind_cli django_htmx %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Catálogo de arquitectos{% endblock %}</title>
+  {% tailwind_css %}
+  {% htmx_script %}
+</head>
+<body class="min-h-screen bg-stone-50 text-stone-900 antialiased">
+  {% block content %}{% endblock %}
+</body>
+</html>

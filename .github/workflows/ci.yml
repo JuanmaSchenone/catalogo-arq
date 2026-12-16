@@ -34,7 +34,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv publishes exact tags only (no moving major tag).
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 

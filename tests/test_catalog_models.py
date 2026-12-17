@@ -127,3 +127,31 @@ class TestChoiceArrayField:
         matches = Studio.objects.filter(size_ranges__overlap=["up_to_80", "80_to_200"])
 
         assert list(matches) == [small]
+
+
+class TestProjectOrdering:
+    def titles(self, studio):
+        return list(studio.projects.values_list("title", flat=True))
+
+    def test_without_positions_newest_comes_first(self):
+        studio = StudioFactory()
+        ProjectFactory(studio=studio, title="2015", year=2015)
+        ProjectFactory(studio=studio, title="2024", year=2024)
+        ProjectFactory(studio=studio, title="Sin año", year=None)
+
+        assert self.titles(studio) == ["2024", "2015", "Sin año"]
+
+    def test_positions_decide_the_order(self):
+        studio = StudioFactory()
+        ProjectFactory(studio=studio, title="Segunda", year=2024, position=2)
+        ProjectFactory(studio=studio, title="Primera", year=2010, position=1)
+
+        assert self.titles(studio) == ["Primera", "Segunda"]
+
+    def test_projects_without_position_follow_the_ones_with_it(self):
+        studio = StudioFactory()
+        ProjectFactory(studio=studio, title="Sin orden, nueva", year=2025)
+        ProjectFactory(studio=studio, title="Con orden", year=2005, position=1)
+        ProjectFactory(studio=studio, title="Sin orden, vieja", year=2012)
+
+        assert self.titles(studio) == ["Con orden", "Sin orden, nueva", "Sin orden, vieja"]

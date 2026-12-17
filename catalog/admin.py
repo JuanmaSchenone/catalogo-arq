@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db.models import F
 
 from catalog.models import Department, Member, Photo, Project, ProjectType, Service, Studio
 
@@ -28,7 +29,7 @@ class ProjectInline(admin.TabularInline):
 
     model = Project
     extra = 0
-    fields = ["title", "project_type", "department", "year", "status"]
+    fields = ["position", "title", "project_type", "department", "year", "status"]
     readonly_fields = fields
     show_change_link = True
     can_delete = False
@@ -103,7 +104,13 @@ class PhotoInline(admin.TabularInline):
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
-    list_display = ["title", "studio", "project_type", "department", "year", "status"]
+    list_display = ["title", "studio", "position", "project_type", "department", "year", "status"]
+    # Group by studio, then the same order the studio's profile uses.
+    ordering = [
+        "studio__name",
+        F("position").asc(nulls_last=True),
+        F("year").desc(nulls_last=True),
+    ]
     list_filter = ["status", "project_type", "department"]
     list_select_related = ["studio", "project_type", "department"]
     search_fields = ["title", "studio__name"]

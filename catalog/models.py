@@ -1,6 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 
 from catalog.fields import ChoiceArrayField
 
@@ -212,9 +212,23 @@ class Project(models.Model):
     year = models.PositiveSmallIntegerField("año", null=True, blank=True)
     status = models.CharField("estado", max_length=20, choices=Status.choices, default=Status.BUILT)
     description = models.TextField("descripción corta", max_length=400, blank=True)
+    position = models.PositiveSmallIntegerField(
+        "orden",
+        null=True,
+        blank=True,
+        help_text=(
+            "Orden en la ficha del estudio. Vacío: se ordena por año, "
+            "de la más nueva a la más vieja."
+        ),
+    )
 
     class Meta:
-        ordering = ["studio", "-year", "title"]
+        # Projects with a position come first, in that order; the rest follow, newest first.
+        ordering = [
+            F("position").asc(nulls_last=True),
+            F("year").desc(nulls_last=True),
+            "title",
+        ]
         verbose_name = "obra"
         verbose_name_plural = "obras"
         constraints = [

@@ -8,6 +8,7 @@ dependencies = [
     "django-environ>=0.14.0",
     "django-htmx>=1.29.0",
     "django-tailwind-cli>=4.10.1",
+    "pillow>=13.0.0",
     "psycopg[binary]>=3.3.10",
     "whitenoise>=6.12.0",
 ]

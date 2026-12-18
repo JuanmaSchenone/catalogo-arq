@@ -34,11 +34,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     # Third party
     "django_htmx",
     "django_tailwind_cli",
     # Local
     "core",
+    "catalog",
 ]
 
 MIDDLEWARE = [

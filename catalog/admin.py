@@ -1,7 +1,10 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db.models import F
+from django.utils.html import format_html
 
+from catalog.forms import ProjectAdminForm
 from catalog.models import Department, Member, Photo, Project, ProjectType, Service, Studio
+from catalog.services import add_photos
 
 
 @admin.register(Department)
@@ -97,9 +100,18 @@ class StudioAdmin(admin.ModelAdmin):
 
 
 class PhotoInline(admin.TabularInline):
+    """Existing photos. New ones are added with the bulk upload field on the project form."""
+
     model = Photo
-    extra = 1
-    fields = ["image", "position", "is_cover", "credit", "is_render"]
+    extra = 0
+    fields = ["preview", "image", "position", "is_cover", "credit", "is_render"]
+    readonly_fields = ["preview"]
+
+    @admin.display(description="vista previa")
+    def preview(self, photo):
+        if not photo.image_small:
+            return "—"
+        return format_html('<img src="{}" alt="" style="height: 72px">', photo.image_small.url)
 
 
 @admin.register(Project)
@@ -116,4 +128,13 @@ class ProjectAdmin(admin.ModelAdmin):
     search_fields = ["title", "studio__name"]
     autocomplete_fields = ["studio"]
     prepopulated_fields = {"slug": ["title"]}
+    form = ProjectAdminForm
     inlines = [PhotoInline]
+
+    def save_related(self, request, form, formsets, change):
+        # Inline edits first, so new photos are positioned after the current ones.
+        super().save_related(request, form, formsets, change)
+        files = form.cleaned_data.get("new_photos") or []
+        if files:
+            photos = add_photos(form.instance, files, credit=form.cleaned_data["new_photos_credit"])
+            self.message_user(request, f"Se agregaron {len(photos)} fotos.", messages.SUCCESS)

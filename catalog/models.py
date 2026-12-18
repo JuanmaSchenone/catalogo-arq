@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
 
+from catalog import images
 from catalog.fields import ChoiceArrayField
 
 
@@ -251,12 +252,24 @@ def project_photo_path(photo, filename):
 
 
 class Photo(models.Model):
-    """A photo or render of a project, with its photographer credit."""
+    """
+    A photo or render of a project, with its photographer credit.
+
+    On save, a newly uploaded image is cleaned up and gets three WebP variants
+    (see catalog.images).
+    """
 
     project = models.ForeignKey(
         Project, on_delete=models.CASCADE, related_name="photos", verbose_name="obra"
     )
     image = models.ImageField("imagen", upload_to=project_photo_path)
+    # Size of the processed original, set by catalog.images. Pages use it to
+    # reserve space for each image before it loads.
+    width = models.PositiveIntegerField(null=True, editable=False)
+    height = models.PositiveIntegerField(null=True, editable=False)
+    image_small = models.ImageField(upload_to=project_photo_path, blank=True, editable=False)
+    image_medium = models.ImageField(upload_to=project_photo_path, blank=True, editable=False)
+    image_large = models.ImageField(upload_to=project_photo_path, blank=True, editable=False)
     position = models.PositiveSmallIntegerField("orden", default=0)
     is_cover = models.BooleanField("portada", default=False)
     credit = models.CharField(
@@ -281,8 +294,24 @@ class Photo(models.Model):
             ),
         ]
 
+    # Name of the image file as loaded from the database, to detect a new upload.
+    _loaded_image_name = None
+
     def __str__(self):
         return f"{self.project.title} #{self.position}"
+
+    def save(self, *args, **kwargs):
+        if self.image and self.image.name != self._loaded_image_name:
+            images.process_photo(self)
+        super().save(*args, **kwargs)
+        self._loaded_image_name = self.image.name
+
+    @classmethod
+    def from_db(cls, db, field_names, values, **kwargs):
+        instance = super().from_db(db, field_names, values, **kwargs)
+        if "image" in field_names:
+            instance._loaded_image_name = instance.image.name
+        return instance
 
     def clean(self):
         if self.is_render and self.project_id and self.project.status == Project.Status.BUILT:

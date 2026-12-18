@@ -78,7 +78,7 @@ class StudioAdmin(admin.ModelAdmin):
         ),
         (
             "Contacto (no se publica)",
-            {"fields": ["contact_email", "phone", "whatsapp"]},
+            {"fields": ["contact_email", "whatsapp"]},
         ),
         (
             "Interno",

@@ -121,8 +121,10 @@ class Studio(models.Model):
 
     # Contact: never shown on the profile, only revealed after a lead
     contact_email = models.EmailField("mail para consultas")
-    phone = models.CharField("teléfono", max_length=30, blank=True)
-    whatsapp = models.CharField("WhatsApp", max_length=30, blank=True)
+    # One number only: for studios the phone and WhatsApp are almost always the same.
+    whatsapp = models.CharField(
+        "WhatsApp", max_length=30, blank=True, help_text="Con código de área, ej.: 261 555 1234"
+    )
 
     # Internal
     plan = models.CharField("plan", max_length=20, choices=Plan.choices, default=Plan.FREE)

@@ -15,7 +15,7 @@ recorded, so each studio can see how many clients the directory brought them.
 | --- | --- |
 | Market | Private clients (new homes, renovations, extensions) in Gran Mendoza. Areas are departments (Capital, Godoy Cruz, Guaymallén, ...). |
 | Discovery | A catalog of studios with filters: area, project type, services, scale (m² ranges) and finish level. No fees are shown. |
-| Contact | The client fills in a form; the lead is stored and emailed to the studio, and only then are the studio's phone and WhatsApp revealed. |
+| Contact | The client fills in a form; the lead is stored and emailed to the studio, and only then are the studio's WhatsApp and email revealed. |
 | Supply | Studios are onboarded by hand and verified against the Mendoza College of Architects registry. Only the admin edits profiles for now. |
 | Ordering | Random with a daily seed: fair to every studio and stable within a day. |
 | Acquisition | SEO: indexable pages per area and project type, server-rendered. |
